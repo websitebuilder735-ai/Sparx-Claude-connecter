@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sparx study helper</title>
+<meta name="claude:search" content="A homework study helper for maths and science questions. Paste a screenshot or type a question, then ask Claude for a hint, a full step-by-step explanation, or a check of your own answer, and ask follow-up questions. Deep blue header with white panels and a magenta accent, like a tutoring or revision app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf6);--muted:light-dark(#4a5a7d,#a7b3cf);--band:#0b1f4b;--acc:#e0115f;--line:light-dark(#d5dbe8,#24345f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Red Hat Display",sans-serif;margin:0 0 6px}
+header p{margin:0;color:#c9d3ec;max-width:62ch}
+main{padding:20px 16px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font:700 20px/1.2 "Red Hat Display",sans-serif;margin:0 0 12px}
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1}
+button{font:600 16px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] button[aria-pressed=true]{background:#2a4a9a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button[aria-pressed=true]{background:#2a4a9a}}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:12px}
+.drop.on{border-color:var(--acc)}
+.drop img{max-width:100%;max-height:240px;border-radius:8px;display:block;margin:0 auto 8px}
+textarea,input[type=text]{width:100%;font:16px/1.5 "Red Hat Text",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{flex:1 1 140px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+#log{display:flex;flex-direction:column;gap:12px;min-height:200px}
+.msg{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.msg.you{align-self:flex-end;max-width:85%;background:var(--band);color:#fff;border-color:var(--band)}
+.msg .who{font-size:13px;font-weight:600;color:var(--acc);margin-bottom:4px}
+.msg.you .who{color:#ffb3cf}
+.msg p{margin:.4em 0}.msg ol,.msg ul{padding-left:1.3em;margin:.4em 0}
+.msg pre{overflow-x:auto;background:var(--panel);padding:8px;border-radius:8px}
+.empty{color:var(--muted)}
+.follow{display:flex;gap:8px;margin-top:14px}
+.follow input{flex:1}
+#err{color:var(--acc);font-weight:600;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Sparx study helper</h1>
+<p>Stuck on a maths or science question? Paste a screenshot or type it in. Ask for a hint first, then the full working if you still need it.</p>
+</div></header>
+<main><div class="wrap grid">
+<section>
+<h2>Your question</h2>
+<div class="seg" role="group" aria-label="Subject">
+<button id="sMaths" aria-pressed="true">Maths</button>
+<button id="sSci" aria-pressed="false">Science</button>
+</div>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Add a screenshot">
+<div id="prev"></div>
+<div id="dropTxt">Click, drop or paste (Ctrl+V) a screenshot</div>
+</div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<label for="q">Or type the question</label>
+<textarea id="q" placeholder="e.g. Solve 3x + 7 = 22"></textarea>
+<label for="mine">Your answer (optional, to check it)</label>
+<input type="text" id="mine" placeholder="e.g. x = 5">
+<div class="acts">
+<button id="bHint">Give me a hint</button>
+<button id="bSteps" class="go">Explain step by step</button>
+<button id="bCheck">Check my answer</button>
+</div>
+<div id="err" role="alert"></div>
+<p class="note">Uses your own Claude account. It explains the method so you can do the bookwork check yourself. Always check the working makes sense.</p>
+</section>
+<section>
+<h2>Explanation</h2>
+<div id="log" aria-live="polite"><p class="empty">Answers appear here. You can then ask follow-up questions like "why did you divide by 3?"</p></div>
+<form class="follow" id="fForm">
+<input type="text" id="fIn" placeholder="Ask a follow-up question" aria-label="Follow-up question">
+<button id="bStop" type="button" hidden>Stop</button>
+<button type="submit" id="bSend">Ask</button>
+</form>
+</section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let subject="Maths",img=null,turns=[],ctl=null,sample=null;
+const RULES=()=>`You are a patient ${subject.toLowerCase()} tutor for a UK secondary school student (KS3/GCSE) doing Sparx ${subject} homework. Teach the method so they can do similar questions alone. Use short numbered steps, plain words, and simple symbols (×, ÷, ², √, π, →) instead of LaTeX. Use Markdown. Keep answers short. Show units in science. If the question is unclear or the image is unreadable, say what you can see and ask them to type it.`;
+const set=s=>{subject=s;$("sMaths").setAttribute("aria-pressed",s==="Maths");$("sSci").setAttribute("aria-pressed",s==="Science")};
+$("sMaths").onclick=()=>set("Maths");$("sSci").onclick=()=>set("Science");
+function setImg(f){
+  if(!f||!f.type.startsWith("image/"))return;
+  img=f;const u=URL.createObjectURL(f);
+  $("prev").innerHTML="";const i=new Image();i.src=u;i.alt="Your screenshot";$("prev").append(i);
+  $("dropTxt").textContent="Screenshot added. Click to change.";
+}
+const drop=$("drop");
+drop.onclick=()=>$("file").click();
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+$("file").onchange=e=>setImg(e.target.files[0]);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};
+drop.ondragleave=()=>drop.classList.remove("on");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");setImg(e.dataTransfer.files[0])};
+document.addEventListener("paste",e=>{for(const it of e.clipboardData?.items||[]){if(it.type.startsWith("image/")){setImg(it.getAsFile());e.preventDefault();return}}});
+function md(t){const h=marked.parse(t);return window.DOMPurify?DOMPurify.sanitize(h,{FORBID_TAGS:["style","form","input","button","textarea","select"],FORBID_ATTR:["style"]}):null}
+function add(who,text){
+  const log=$("log");log.querySelector(".empty")?.remove();
+  const d=document.createElement("div");d.className="msg"+(who==="You"?" you":"");
+  const w=document.createElement("div");w.className="who";w.textContent=who;
+  const b=document.createElement("div");d.append(w,b);log.append(d);
+  const put=t=>{const h=who==="You"?null:md(t);if(h!==null)b.innerHTML=h;else b.textContent=t};
+  put(text);d.scrollIntoView({block:"nearest"});return put;
+}
+const ERR={not_granted:"Claude access was not allowed for this page.",sampling_disabled:"Claude isn't available on this account.",rate_limited:"Too many questions at once or usage limit reached. Wait a bit and try again.",session_expired:"Please sign in to Claude again.",image_rejected:"That image couldn't be read. Try a smaller PNG or JPG screenshot.",refused:"Claude couldn't answer that. Try rewording the question.",images_unavailable:"Screenshots aren't supported here. Please type the question."};
+function busy(on){for(const id of["bHint","bSteps","bCheck","bSend"])$(id).disabled=on;$("bStop").hidden=!on}
+async function ask(userText,shown,withImg){
+  $("err").textContent="";
+  if(!sample){$("err").textContent="Open this page in Claude to use it.";return}
+  turns.push({role:"user",content:userText});
+  add("You",shown);
+  const put=add("Claude","Thinking...");
+  busy(true);ctl=new AbortController();
+  try{
+    const opts={cache:false,signal:ctl.signal,onText:({text})=>put(text)};
+    if(withImg&&img)opts.images=[img];
+    const {text,truncated}=await sample([{role:"user",content:RULES()},...turns.slice(-12)],opts);
+    turns.push({role:"assistant",content:text});
+    if(truncated)$("err").textContent="The answer was cut short. Ask it to continue.";
+  }catch(e){
+    turns.pop();
+    if(e.code==="refused")put("");else put(e.text||"");
+    if(e.code!=="cancelled")$("err").textContent=ERR[e.code]||"Something went wrong. Try again.";
+  }finally{busy(false)}
+}
+function question(){
+  const q=$("q").value.trim();
+  if(!q&&!img){$("err").textContent="Add a screenshot or type the question first.";return null}
+  return (img?"The question is in the attached screenshot.":"")+(q?"\nQuestion: "+q:"");
+}
+function start(mode){
+  const q=question();if(q===null)return;
+  turns=[];$("log").innerHTML="";
+  const mine=$("mine").value.trim();
+  if(mode==="check"&&!mine){$("err").textContent="Type your answer in the box first.";return}
+  const p={hint:"Give me ONE small hint for the first step only. Do not give the final answer.",
+    steps:"Explain how to solve this step by step, then give the final answer clearly at the end.",
+    check:`My answer is: ${mine}\nTell me if it is right. If it's wrong, show where I probably went wrong and give a hint, but let me try again before giving the correct answer.`}[mode];
+  const shown={hint:"Give me a hint",steps:"Explain step by step",check:"Check my answer: "+mine}[mode];
+  ask(q+"\n\n"+p,shown,true);
+}
+$("bHint").onclick=()=>start("hint");
+$("bSteps").onclick=()=>start("steps");
+$("bCheck").onclick=()=>start("check");
+$("bStop").onclick=()=>ctl?.abort();
+$("fForm").onsubmit=e=>{e.preventDefault();const t=$("fIn").value.trim();if(!t)return;
+  if(!turns.length){$("err").textContent="Ask about a question first.";return}
+  $("fIn").value="";ask(t,t,false)};
+(async()=>{
+  try{sample=window.claude?await claude.use("sample"):null}catch{sample=null}
+  if(!sample){$("err").textContent="Open this page in Claude to use it.";busy(true);$("bStop").hidden=true;return}
+  const l=await sample.limits().catch(()=>null);
+  if(!l?.images){drop.hidden=true}
+})();
+}
+</script>
+</body>
+</html>
